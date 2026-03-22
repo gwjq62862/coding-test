@@ -1,5 +1,11 @@
 import { Router } from "express";
-import { createUser, getAllUsers, updateUserRole, deleteUser } from "../controllers/admin.controller";
+import {
+  createUser,
+  deleteUser,
+  getAllUsers,
+  getUsersForLogin,
+  updateUserRole,
+} from "../controllers/admin.controller";
 import { authorize } from "../middlewares/auth.middleware";
 
 
@@ -7,6 +13,7 @@ const router = Router();
 
 
 router.post("/users", createUser); 
+router.get("/users/public", getUsersForLogin);
 
 
 router.get("/users", authorize(["admin"]), getAllUsers);

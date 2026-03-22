@@ -1,6 +1,6 @@
 ### Configuration & Environment Variables
 # Use these placeholders for testing. Replace with dynamic IDs as needed.
-@baseUrl = http://localhost:3000/api
+@baseUrl = http://localhost:5000/api
 @adminId = ZBp9Q9ODEZ
 @userId = C-lXXftBZU
 @bookingId = 3qPy8Rdg87
@@ -159,3 +159,129 @@ x-user-id: {{tempId}}
 # Step 4: Cleanup/Delete temporary user
 DELETE {{baseUrl}}/admin/users/{{tempId}}
 x-user-id: {{adminId}}
+
+
+
+
+### TZ Test 1 — Missing timezone suffix (Should Fail)
+
+POST {{baseUrl}}/bookings
+Content-Type: application/json
+x-user-id: {{adminId}}
+
+{
+  "startTime": "2026-03-22T12:00:00",
+  "endTime": "2026-03-22T13:00:00"
+}
+
+
+### TZ Test 2 — Invalid IANA timezone (Should Fail)
+
+POST {{baseUrl}}/bookings
+Content-Type: application/json
+x-user-id: {{adminId}}
+
+{
+  "startTime": "2026-03-22T12:00:00Z",
+  "endTime": "2026-03-22T13:00:00Z",
+  "timeZone": "Asia/InvalidCity"
+}
+
+
+### TZ Test 3 — Valid Asia/Yangon timezone (Should Work)
+
+POST {{baseUrl}}/bookings
+Content-Type: application/json
+x-user-id: {{adminId}}
+
+{
+  "startTime": "2026-03-22T12:00:00+06:30",
+  "endTime": "2026-03-22T13:00:00+06:30",
+  "timeZone": "Asia/Yangon"
+}
+
+
+### TZ Test 4 — Overlap across timezone (Should Fail)
+
+POST {{baseUrl}}/bookings
+Content-Type: application/json
+x-user-id: {{adminId}}
+
+{
+  "startTime": "2026-03-22T18:30:00+06:30",
+  "endTime": "2026-03-22T19:30:00+06:30",
+  "timeZone": "Asia/Yangon"
+}
+
+
+### TZ Test 5 — Booking #2 same day
+
+POST {{baseUrl}}/bookings
+Content-Type: application/json
+x-user-id: {{adminId}}
+
+{
+  "startTime": "2026-03-22T14:00:00Z",
+  "endTime": "2026-03-22T15:00:00Z",
+  "timeZone": "UTC"
+}
+
+
+### TZ Test 6 — Booking #3 same day
+
+POST {{baseUrl}}/bookings
+Content-Type: application/json
+x-user-id: {{adminId}}
+
+{
+  "startTime": "2026-03-22T16:00:00Z",
+  "endTime": "2026-03-22T17:00:00Z",
+  "timeZone": "UTC"
+}
+
+### TZ Test 7 — Booking #4 (Should Fail)
+
+POST {{baseUrl}}/bookings
+Content-Type: application/json
+x-user-id: {{adminId}}
+
+{
+  "startTime": "2026-03-22T18:00:00Z",
+  "endTime": "2026-03-22T19:00:00Z",
+  "timeZone": "UTC"
+}
+
+### TZ Test 8 — Midnight boundary test
+
+POST {{baseUrl}}/bookings
+Content-Type: application/json
+x-user-id: {{adminId}}
+
+{
+  "startTime": "2026-03-22T23:30:00Z",
+  "endTime": "2026-03-23T00:30:00Z",
+  "timeZone": "UTC"
+}
+
+### TZ Critical Test — Create UTC booking
+
+POST {{baseUrl}}/bookings
+Content-Type: application/json
+x-user-id: {{adminId}}
+
+{
+  "startTime": "2026-03-23T12:00:00Z",
+  "endTime": "2026-03-23T13:00:00Z"
+}
+
+### TZ Critical Test — Same moment in Yangon (Should FAIL)
+
+POST {{baseUrl}}/bookings
+Content-Type: application/json
+x-user-id: {{adminId}}
+
+{
+  "startTime": "2026-03-23T18:30:00+06:30",
+  "endTime": "2026-03-23T19:30:00+06:30",
+  "timeZone": "Asia/Yangon"
+}

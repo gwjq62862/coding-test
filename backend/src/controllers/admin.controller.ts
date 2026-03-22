@@ -4,13 +4,26 @@ import { bookings, users } from "../db/schema";
 import { nanoid } from "nanoid";
 import { eq } from "drizzle-orm";
 
+const VALID_ROLES = ["admin", "owner", "user"] as const;
+
 export const createUser = async (req: Request, res: Response) => {
   try {
     const { name, role } = req.body;
-    if (!name || !role) return res.status(400).json({ error: "Name and Role are required" });
+
+    if (!name || !role) {
+      return res.status(400).json({
+        error: "Name and role are required",
+      });
+    }
+
+    if (!VALID_ROLES.includes(role)) {
+      return res.status(400).json({
+        error: "Invalid role",
+      });
+    }
 
     const newUser = await db.insert(users).values({
-      id: nanoid(10), 
+      id: nanoid(10),
       name,
       role,
     }).returning();
@@ -18,6 +31,17 @@ export const createUser = async (req: Request, res: Response) => {
     res.status(201).json(newUser[0]);
   } catch (error) {
     res.status(500).json({ error: "Failed to create user" });
+  }
+};
+
+export const getUsersForLogin = async (req: Request, res: Response) => {
+  try {
+    const allUsers = await db.select().from(users);
+    res.json(allUsers);
+  } catch (error) {
+    res.status(500).json({
+      error: "Failed to fetch users",
+    });
   }
 };
 
@@ -39,7 +63,7 @@ export const updateUserRole = async (req: Request, res: Response) => {
       return res.status(400).json({ error: "Valid User ID is required" });
     }
 
-    if (!['admin', 'owner', 'user'].includes(role)) {
+    if (!VALID_ROLES.includes(role)) {
       return res.status(400).json({ error: "Invalid role" });
     }
 
